@@ -1,4 +1,4 @@
-export interface GeoLocation {
+export interface OpenWeatherLocation {
   name: string
   lat: number
   lon: number
