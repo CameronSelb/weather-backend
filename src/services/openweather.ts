@@ -1,3 +1,6 @@
+import type { OpenWeatherLocation } from "../types/weather.js";
+import { cachedFetch } from "../utils/cache.js";
+
 type CityParams = {
   city: string;
   apiKey: string;
@@ -31,7 +34,7 @@ export const getCityInfo = async ({
 }
 
 export const getCoordinates = async ({ city, apiKey }: CityParams) => {
-  const locations = await getCityInfo({ city, apiKey });
+  const locations = await getCityInfo({ city, apiKey }) as OpenWeatherLocation[];
 
   if (!locations.length) {
     throw new Error("Location not found");
@@ -48,39 +51,43 @@ export const getCurrentWeather = async ({
   lat,
   apiKey,
 }: CoordinatesParams) => {
-  const url = new URL("https://api.openweathermap.org/data/2.5/weather");
+  return cachedFetch(`current-${lat}-${lon}`, async () => {
+    const url = new URL("https://api.openweathermap.org/data/2.5/weather");
 
-  url.search = new URLSearchParams({
-    lat: lat.toString(),
-    lon: lon.toString(),
-    appid: apiKey,
-    units: "metric",
-  }).toString();
+    url.search = new URLSearchParams({
+      lat: lat.toString(),
+      lon: lon.toString(),
+      appid: apiKey,
+      units: "metric",
+    }).toString();
 
-  const response = await fetch(url);
+    const response = await fetch(url);
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch current weather");
-  };
+    if (!response.ok) {
+      throw new Error("Failed to fetch current weather");
+    };
 
-  return response.json();
+    return response.json();
+  });
 };
 
 export const getForecast = async ({ lat, lon, apiKey }: CoordinatesParams) => {
-  const url = new URL("https://api.openweathermap.org/data/2.5/forecast");
+  return cachedFetch(`forecast-${lat}-${lon}`, async () => {
+    const url = new URL("https://api.openweathermap.org/data/2.5/forecast");
 
-  url.search = new URLSearchParams({
-    lat: lat.toString(),
-    lon: lon.toString(),
-    appid: apiKey,
-    units: "metric",
-  }).toString();
+    url.search = new URLSearchParams({
+      lat: lat.toString(),
+      lon: lon.toString(),
+      appid: apiKey,
+      units: "metric",
+    }).toString();
 
-  const response = await fetch(url);
+    const response = await fetch(url);
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch forecast infomation");
-  };
+    if (!response.ok) {
+      throw new Error("Failed to fetch forecast infomation");
+    };
 
-  return response.json();
+    return response.json();
+  });
 };
